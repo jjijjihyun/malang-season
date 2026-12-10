@@ -1358,7 +1358,7 @@ function listenFor(word){return new Promise(res=>{const SR=window.SpeechRecognit
   go.onclick=()=>{if(rec)return;try{rec=new SR();}catch(e){tr.textContent='마이크를 열 수 없어요';return;}rec.lang='ko-KR';rec.interimResults=true;rec.continuous=true;rec.maxAlternatives=3;
     rec.onstart=()=>{W.classList.add('on');go.textContent='듣고 있어요…';tr.textContent='';};
     rec.onresult=e=>{let t='';for(let i=0;i<e.results.length;i++){for(let a=0;a<e.results[i].length;a++){const x=e.results[i][a].transcript;if(x.replace(/\s/g,'').indexOf(word)>=0){tr.textContent=x;fin('voice');return;}}t+=e.results[i][0].transcript;}tr.textContent=t?'“'+t+'” …다시 한 번 “'+word+'!”':'';};
-    rec.onerror=e=>{W.classList.remove('on');rec=null;go.textContent='다시 말하기';tr.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크 권한이 꺼져 있어요. 주소창 옆 🔒에서 마이크를 허용해 주세요.':e.error==='no-speech'?'소리가 안 들렸어요. 다시 눌러서 말해 주세요.':e.error==='audio-capture'?'마이크를 찾을 수 없어요.':'잘 안 들렸어요. 다시 해 볼까요?';};
+    rec.onerror=e=>{if(done||e.error==='aborted')return;W.classList.remove('on');rec=null;go.textContent='다시 말하기';tr.textContent=e.error==='not-allowed'||e.error==='service-not-allowed'?'마이크 권한이 꺼져 있어요. 주소창 옆 🔒에서 마이크를 허용해 주세요.':e.error==='no-speech'?'소리가 안 들렸어요. 다시 눌러서 말해 주세요.':e.error==='audio-capture'?'마이크를 찾을 수 없어요.':'잘 안 들렸어요. 다시 해 볼까요?';};
     rec.onend=()=>{if(!done){W.classList.remove('on');rec=null;go.textContent='다시 말하기';}};
     try{rec.start();}catch(e){tr.textContent='마이크를 열 수 없어요';rec=null;}};});}
 function emote(e,o){o=o||{};if(e&&S.flags&&S.flags.gloomOn&&!S.chapter&&/^(yay|relieved|fidget)$/.test(e))e='cry';if(e==='yay'&&S.flags&&S.flags.gloom===2&&!S.chapter)e='lying';cat.u.emo=e||null;
@@ -1925,7 +1925,7 @@ function lockedM(m){if(S.chapter||S.day!==2||m.id==='light')return false;const l
 function setBusy(b){S.busy=b;renderNote();}
 function localCost(){const p=S.pov||{};return (S.flags.costMe||0)+(p.cheong==='self'?1:0)+(p.driver==='short'?1:0);}
 async function runMission(m){if(S.busy||m.done||lockedM(m))return;setBusy(true);unlock();
-  let rr;try{if(helpless())await melted(m);else rr=await m.run();}catch(e){console.error(e);closePanel();}
+  let rr;try{if(helpless()&&!['laptop','tv','phone'].includes(m.obj))await melted(m);else rr=await m.run();}catch(e){console.error(e);closePanel();}
   if(rr===false){setBusy(false);return;}
   m.done=true;m.fail=helpless();if(!m.fail){playClip('pencil',{vol:.55});m.strikeAt=performance.now();}todTgt=S.flags.night?1:Math.min(.82,doneCount()/Math.max(1,S.missions.length)*.82);
   try{await afterMission();}catch(e){console.error(e);}
@@ -3163,7 +3163,7 @@ async function newsIntro(lines){document.querySelectorAll('#stage>.news').forEac
   await fadeOn('','');N.remove();S.mode=pm;canvas.style.filter=pf;BGM.track=ptr;BGM.step=0;if(ac)BGM.next=ac.currentTime+.3;}
 let BEGINNING=false;
 async function begin(seed){if(BEGINNING)return;BEGINNING=true;try{await begin2(seed);}finally{BEGINNING=false;}}
-async function begin2(seed){unlock();S.resumeDay=null;if(S.chapter||CH){S.chapter=null;CH=null;SC.room.scene=room;ACT=cat;HOMECAM=CAM_HOME;}$('#chsel').hidden=true;emote(null);tintWalk(false);jellies.forEach(j=>j.visible=true);wMark.visible=true;endCast.forEach(c=>WR.remove(c));endCast=[];const d=reset(seed);BGM.force=null;S.warm=0;if(d===1){BGM.track=null;}else setTrack('room');S.started=true;$('#cover').hidden=true;$('#endc').hidden=true;fade.classList.remove('white');
+async function begin2(seed){unlock();$('#howto').hidden=true;S.resumeDay=null;if(S.chapter||CH){S.chapter=null;CH=null;SC.room.scene=room;ACT=cat;HOMECAM=CAM_HOME;}$('#chsel').hidden=true;emote(null);tintWalk(false);jellies.forEach(j=>j.visible=true);wMark.visible=true;endCast.forEach(c=>WR.remove(c));endCast=[];const d=reset(seed);BGM.force=null;S.warm=0;if(d===1){BGM.track=null;}else setTrack('room');S.started=true;$('#cover').hidden=true;$('#endc').hidden=true;fade.classList.remove('white');
   if(d===1){await fadeOn('','');await newsIntro([
       ['전국 \'말랑이 병\' 급속 확산','속보입니다. 전국에서 이른바 \'말랑이 병\'이 빠르게 번지고 있습니다.'],
       ['공식 명칭 \'슬라임 증후군\' 확정','방역 당국은 이 질환의 공식 명칭을 \'슬라임 증후군\'으로 정했습니다.'],
@@ -3175,7 +3175,7 @@ function start(data){data=data||{};S.day=1;blanketNeat(false);setPlant(0);parcel
   applyTod(0);todCur=0;canvas.style.filter=WF(0);
   let seed=null;const h=(location.hash||'').match(/^#day([1-7])$/);if(data.day)seed=data;else if(h)seed={day:+h[1]};
   $('#start').textContent=seed&&seed.day>1?seed.day+'일차부터 시작하기':'시작하기';
-  $('#start').onclick=()=>{$('#howto').hidden=false;const pi=$('#pname');pi.value='';$('#howgo').disabled=!pi.value.trim();pi.focus();};
+  $('#start').onclick=()=>{let nm='';try{nm=localStorage.getItem('malang-name')||'';}catch(e){}if(seed&&seed.day>1&&nm){PNAME=nm;$('#howto').hidden=true;const sv=lsGet('malang-save',{})[seed.day];begin(sv?{day:seed.day,flags:sv.flags,traces:sv.traces,did:sv.did,pov:sv.pov}:seed);return;}$('#howto').hidden=false;const pi=$('#pname');pi.value='';$('#howgo').disabled=!pi.value.trim();pi.focus();};
   $('#pname').oninput=()=>{$('#howgo').disabled=!$('#pname').value.trim();};
   $('#pname').onkeydown=e=>{if(e.key==='Enter'&&$('#pname').value.trim())$('#howgo').click();};
   $('#howgo').onclick=()=>{if(S.started&&!S.ended)return;if(!seed||!seed.day||seed.day<=1){lsSet('malang-save',{});}PNAME=$('#pname').value.trim().slice(0,8);try{localStorage.setItem('malang-name',PNAME);}catch(e){}$('#howto').hidden=true;begin(seed);};{const J=lsGet('malang-jump',null);if(J){try{localStorage.removeItem('malang-jump');}catch(e){}setTimeout(()=>{if(J.ch)jumpCh(J.ch,true);else jumpTo(J.day,J.sv,true,J.at);},300);}}
