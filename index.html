@@ -2161,7 +2161,7 @@ async function goMoment(at){const idle=async()=>{for(let i=0;i<400;i++){if(S.sta
   else if(at==='photo'){if(!S.flags.reported&&!S.flags.called){S.flags.ringing=true;ringT=0;runFree(evCall);}}
   else if(at==='end'){fin();await run(afterMission);}}
 async function jumpCh(k,direct){$('#jump').hidden=true;jName();if(!direct&&S.started&&reloadJump({ch:k}))return;unlock();const d=CHDAY[k],sv=lsGet('malang-save',{})[d+1]||lsGet('malang-save',{})[d];
-  reset(sv?{day:d,flags:sv.flags,traces:sv.traces,did:sv.did,pov:sv.pov}:{day:d});S.day=d;S.started=true;S.ended=false;$('#cover').hidden=true;$('#endc').hidden=true;$('#chsel').hidden=true;$('#howto').hidden=true;
+  reset(sv?{day:d,flags:sv.flags,traces:sv.traces,did:sv.did,pov:sv.pov}:{day:d});S.day=d;S.started=true;S.ended=false;if(k==='bori'){S.flags.walked=true;S.flags.walkDay=4;S.flags.reported=false;if(S.traces.indexOf('leash')<0)S.traces.push('leash');}$('#cover').hidden=true;$('#endc').hidden=true;$('#chsel').hidden=true;$('#howto').hidden=true;
   BGM.force=null;await fadeOn('','',true);S.resumeDay=d+1;await startChapter(k);}
 function endingKind(){const t=S.traces,n=['note','leash','yogurt','photo'].filter(k=>t.indexOf(k)>=0).length;return n>=4&&!S.flags.reported?'true':n>=3?'warm':n>=1?'some':'shut';}
 const END_ORDER=['shut','some','warm','true'];
@@ -3007,7 +3007,7 @@ const THEM={mochi:{sib:'모찌는 진도를 조금 못 따라가서, 가끔 과�
   driver:{detour:'기사님 앱엔 아직 별 하나짜리 「늦음」이 박혀 있다. 그날 밤 골목에선 아무도 말랑해지지 않았다.',short:'기사님은 일주일을 쉬었다. 그 주 우리 동네 택배는 전부 밀렸다. 아무도 이유를 묻지 않았다.'}};
 const THEMQ={mochi:'노트북이 한 대인 집에서, 수업은 누구의 것이었을까.',cheong:'가게를 지키는 일과 나를 지키는 일은 같은 일이었을까.',bori:'모두가 집에 있던 때, 집에 아무도 없던 아이는 누가 봤을까.',driver:'모두가 안전하게 집에 있는 동안, 그 안전은 누가 날라다 줬을까.'};
 async function finishChapter(){const D=CHAPTERS[S.chapter];setBusy(true);await fadeOn('','',true);
-  const key=S.chapter;S.chSnaps=S.chSnaps||{};if(CH){S.chSnaps[key]={snaps:(CH.snaps||[]).slice(),did:(CH.did||[]).slice()};}S.chapter=null;SC.room.scene=room;ACT=cat;HOMECAM=CAM_HOME;S.missions=[];CH=null;S.ended=!S.resumeDay;chip.hidden=true;renderNote();
+  const key=S.chapter;S.chSnaps=S.chSnaps||{};if(CH){S.chSnaps[key]={snaps:(CH.snaps||[]).slice(),did:(CH.did||[]).slice()};}if(S.resumeDay){try{const a=lsGet('malang-save',{}),rd=S.resumeDay;a[rd]=Object.assign({},a[rd]||{},{day:rd,flags:Object.assign({},(a[rd]&&a[rd].flags)||{},S.flags),traces:S.traces,did:S.did,pov:S.pov});lsSet('malang-save',a);}catch(e){}}S.chapter=null;SC.room.scene=room;ACT=cat;HOMECAM=CAM_HOME;S.missions=[];CH=null;S.ended=!S.resumeDay;chip.hidden=true;renderNote();
   flowRecord();showChapterResult(key);await fadeOff();setBusy(false);}
 function showChapterResult(key){const D=CHAPTERS[key],box=$('#chsel'),c=S.pov[key];box.innerHTML='';box.hidden=false;box.className='cover end chsel';
   const h=el('p','vtag');h.textContent='시점 전환 · 끝';box.appendChild(h);const t=el('h1');t.textContent=D.name+'의 하루';box.appendChild(t);
