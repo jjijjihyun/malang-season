@@ -2717,8 +2717,10 @@ CHAPTERS.bori=(()=>{const sc=newScene('#cfd6ff');sc.amb=[.6,.6,.7];sc.sun=[.7,.6
   const od=makeDog();O.add(od);od.position.set(.55,1.65,-1.2);od.rotation.y=.4;
   P(O,GEO.plane(30,14),'#9aa0ae',0,-.01,6).rotation.x=-Math.PI/2;const oj=['#ff0a8c','#00b2ee','#3fd424'].map((c,i)=>{const j=makeJelly(c);O.add(j);j.position.set(-3+i*2.6,0,2.2+i*.5);return j;});
   let opOn=false,nightGo=false;
-  function opNight(n){OP.bg=hex(n?'#2d3166':'#bfe3ff');OP.amb=n?[.36,.38,.6]:[.66,.66,.7];OP.sun=n?[.26,.28,.46]:[.7,.68,.62];oLamp.visible=!n;oj.forEach(j=>j.visible=!n);
-    if(n){if(!nightGo){nightGo=true;oc.visible=od.visible=false;oc.position.set(-2.6,0,3.2);oc.rotation.y=Math.PI/2;oc.u.mode='idle';od.position.set(-1.45,0,3.35);od.rotation.y=Math.PI/2;od.u.mode='idle';}}else{oc.visible=od.visible=true;oc.position.set(-.8,1.65,-1.75);oc.rotation.y=Math.PI;oc.u.mode='idle';od.position.set(.55,1.65,-1.2);od.rotation.y=.4;od.u.mode='idle';}}
+  const atHome=()=>S.flags.walkDay!==4;
+  function opNight(n){OP.bg=hex(n?'#2d3166':'#bfe3ff');OP.amb=n?[.36,.38,.6]:[.66,.66,.7];OP.sun=n?[.26,.28,.46]:[.7,.68,.62];oLamp.visible=!n||atHome();oj.forEach(j=>j.visible=!n);
+    if(n&&atHome()){oc.visible=od.visible=true;if(!nightGo){nightGo=true;oc.position.set(-.8,1.65,-1.75);oc.rotation.y=Math.PI;oc.u.mode='idle';od.position.set(.55,1.65,-1.2);od.rotation.y=.4;od.u.mode='idle';}}
+    else if(n){if(!nightGo){nightGo=true;oc.visible=od.visible=false;oc.position.set(-2.6,0,3.2);oc.rotation.y=Math.PI/2;oc.u.mode='idle';od.position.set(-1.45,0,3.35);od.rotation.y=Math.PI/2;od.u.mode='idle';}}else{oc.visible=od.visible=true;oc.position.set(-.8,1.65,-1.75);oc.rotation.y=Math.PI;oc.u.mode='idle';od.position.set(.55,1.65,-1.2);od.rotation.y=.4;od.u.mode='idle';}}
   async function peepOpp(on,night){await fadeOn('','');if(on){opNight(!!night);SC.room.scene=OP;cam.pos.set(0,2.9,7.2);cam.tgt.set(0,2.5,-1.2);}else{SC.room.scene=sc;cam.pos.set(...IA['b:window'].focus.pos);cam.tgt.set(...IA['b:window'].focus.tgt);const f=chFocus(Object.assign({key:'b:window'},IA['b:window']));cam.pos.set(...f.pos);cam.tgt.set(...f.tgt);}opOn=on;await fadeOff();}
   interact('b:laptop',[2.0,1.5,1.0],[-2.3,1.3,-2.95],[-2.3,2.05,-2.9],{pos:[.5,2.4,-.8],tgt:[-2.3,1.15,-3.0]},[-2.2,-1.85]);
   interact('b:tv',[1.0,1.0,1.4],[-3.35,.95,2.1],[-3.35,1.65,2.1],{pos:[-.4,2.3,3.4],tgt:[-3.1,.9,2.1]},[-2.1,2.0]);
@@ -2769,9 +2771,15 @@ CHAPTERS.bori=(()=>{const sc=newScene('#cfd6ff');sc.amb=[.6,.6,.7];sc.sun=[.7,.6
         const ry0=me.rotation.y;faceTo(me,-3.1,2.0);setFace(me,'shaking');await camTo([-3.2,1.75,2.0],[-2.95,1.0,-1.0],1.0);await say('보리','…진짜 보낼 거야?');const ok=await holdToOpen('손전등 켜기',2.4,['두근','두근두근','이상한 애로 보면 어떡하지','…지금!']);
         me.rotation.y=ry0;setFace(me,null);await camTo([-.9,2.25,.75],[-3.9,1.85,-1.05],.8);me.u.mode='aim';await sleep(350);for(let k=0;k<4;k++){beam.visible=true;SFX.click();await sleep(380);beam.visible=false;SFX.click();await sleep(320);}
         await peepOpp(true,true);for(let k=0;k<3;k++){spot.visible=true;beep(1568,.07,'sine',.04);await sleep(320);spot.visible=false;await sleep(280);}
-        await say('…반짝. 반짝. 반짝.');await say('맞은편 방은 불만 켜져 있고, 아무도 없다.');oc.visible=od.visible=true;oc.u.mode='walk';od.u.mode='walk';camTo([0,4.2,10.5],[-.6,.9,2.8],.9);await say('그때 골목 아래로, 누가 강아지를 데리고 살금살금 지나간다.');await say('보리',S.flags.walkDay===4?'…저 애다. 몰래 나왔구나.':'…누구지? 저 집 애인가.');addChDid('밤 골목에서 누가 몰래 나가는 걸 봤다');await CH.report();
+        await say('…반짝. 반짝. 반짝.');
+        if(atHome()){await say('맞은편 방에 불이 켜져 있다. 책상 앞에 누가 웅크리고 앉아 있다.');await sleep(500);oc.u.mode='walk';const p0=[oc.position.x,oc.position.z];await tween(1.1,k=>{oc.position.x=lerp(p0[0],-.2,k);oc.position.z=lerp(p0[1],-.45,k);faceTo(oc,0,3);});oc.u.mode='idle';await say('그 애가 고개를 들더니, 창가로 다가왔다.');
+          for(let k=0;k<3;k++){oLamp.visible=false;beep(1175,.07,'sine',.04);await sleep(330);oLamp.visible=true;await sleep(300);}oc.u.mode='wave';await say('…반짝. 반짝. 반짝. 불빛으로 대답했다!');await say('보리','…받았다. 대답했어!');od.u.mode='walk';await sleep(600);od.u.mode='idle';oc.u.mode='idle';addChDid('맞은편 창문이 불빛으로 대답해 줬다');S.flags.reported=false;
+          await peepOpp(false);me.u.mode='idle';hTorch.visible=false;torch.visible=true;await say('보리','내일은 쪽지도 써 볼까.');CH.warm(.95);return '맞은편 창문과 불빛을 주고받았다';}
+        await say('맞은편 방은 불만 켜져 있고, 아무도 없다.');oc.visible=od.visible=true;oc.u.mode='walk';od.u.mode='walk';camTo([0,4.2,10.5],[-.6,.9,2.8],.9);await say('그때 골목 아래로, 누가 강아지를 데리고 살금살금 지나간다.');await say('보리',S.flags.walkDay===4?'…저 애다. 몰래 나왔구나.':'…누구지? 저 집 애인가.');addChDid('밤 골목에서 누가 몰래 나가는 걸 봤다');await CH.report();
         await peepOpp(false);me.u.mode='idle';hTorch.visible=false;torch.visible=true;await say('보리','내일도 보내야지. 대답할 때까지.');CH.warm(.85);return '맞은편 창문에 신호를 보냈다';}
-      S.pov.bori='curtain';if(!nightGo){opNight(true);}await peepOpp(true,true);oc.visible=od.visible=true;oc.u.mode='walk';od.u.mode='walk';camTo([0,4.2,10.5],[-.6,.9,2.8],.9);await say('보리','괜히 이상한 애로 보일 거야.');await say('커튼을 닫으려는데, 골목 아래로 누가 강아지를 데리고 살금살금 지나간다.');addChDid('밤 골목에서 누가 몰래 나가는 걸 봤다');await CH.report();await peepOpp(false);await say('커튼을 닫았다. 방이 아주 조용해졌다.');CH.lights(.2);CH.warm(.4);return '커튼을 닫고 잤다';}};})();
+      S.pov.bori='curtain';if(!nightGo){opNight(true);}await peepOpp(true,true);
+      if(atHome()){await say('보리','괜히 이상한 애로 보일 거야.');await say('커튼을 닫으려는데, 맞은편 방에 불이 켜져 있다. 누가 강아지를 끌어안고 앉아 있다.');await say('보리','…저 애도 오늘 하루 종일 방에만 있었겠지.');addChDid('맞은편 방 애가 집에 있는 걸 봤다');S.flags.reported=false;}
+      else{oc.visible=od.visible=true;oc.u.mode='walk';od.u.mode='walk';camTo([0,4.2,10.5],[-.6,.9,2.8],.9);await say('보리','괜히 이상한 애로 보일 거야.');await say('커튼을 닫으려는데, 골목 아래로 누가 강아지를 데리고 살금살금 지나간다.');addChDid('밤 골목에서 누가 몰래 나가는 걸 봤다');await CH.report();}await peepOpp(false);await say('커튼을 닫았다. 방이 아주 조용해졌다.');CH.lights(.2);CH.warm(.4);return '커튼을 닫고 잤다';}};})();
 
 // ---------------- 모찌: 노트북 한 대, 둘이서 ----------------
 CHAPTERS.mochi=(()=>{const sc=newScene('#d8f0e4');sc.amb=[.6,.62,.6];sc.sun=[.7,.7,.62];
