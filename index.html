@@ -152,6 +152,16 @@ body{margin:0;overflow:hidden;position:relative}
 .endtext{max-width:min(90%,62ch);display:flex;flex-direction:column;gap:.9cqw;text-align:left;font-size:clamp(12px,2.4cqw,19px);line-height:1.55;word-break:keep-all}
 .endtext p{margin:0}
 .endtext .lose{color:var(--ink-soft)}
+.lesson{position:absolute;inset:0;z-index:70;display:grid;place-items:center;background:rgba(30,34,70,.35);opacity:0;transition:opacity .5s;cursor:pointer}
+.lesson.in{opacity:1}
+.lesson .ls-card{width:min(70%,560px);padding:2.4cqw 3cqw 1.8cqw;border-radius:.8cqw;background:repeating-linear-gradient(to bottom,#fffdf6 0,#fffdf6 2.3cqw,#e3ecff 2.3cqw,#e3ecff calc(2.3cqw + 1px));box-shadow:0 1.4cqw 4cqw rgba(0,0,0,.25);transform:rotate(-1.5deg) translateY(10px);transition:transform .6s cubic-bezier(.2,1.4,.4,1);font-family:var(--font-pen);color:var(--ink);text-align:center}
+.lesson.in .ls-card{transform:rotate(-1.5deg)}
+.lesson .ls-h{margin:0 0 .8em;color:var(--pen);font-size:clamp(14px,2cqw,20px)}
+.lesson .ls-a{margin:0 0 .5em;font-size:clamp(16px,2.6cqw,26px)}
+.lesson .ls-b{margin:0;white-space:pre-line;font-size:clamp(14px,2.2cqw,22px);line-height:1.6;word-break:keep-all}
+.lesson .ls-t{margin:1.2em 0 0;font-size:clamp(11px,1.5cqw,14px);color:var(--ink-soft);opacity:0;transition:opacity .4s}
+.lesson.ready .ls-t{opacity:1}
+.endmsg{white-space:pre-line;margin:.4em 0 1.2em;padding:1em 1.2em;border-radius:14px;background:#fff7fb;border:1.5px solid #f6c3da;color:var(--ink);line-height:1.75;font-size:1.02em;word-break:keep-all}
 .stage>.cover,.stage>.howto,.stage>.fade,.stage>.pause,.stage>.vig,.stage>.nmap,.stage>.cred,.stage>.mvbox,.stage>.news,.stage>.flashw{border-radius:18px;-webkit-clip-path:inset(0 round 18px);clip-path:inset(0 round 18px)}
 .cover .tsound{position:absolute;left:2.4cqw;top:2.4cqw;z-index:4;border:0;border-radius:99px;padding:.45em 1.2em;background:rgba(255,255,255,.9);box-shadow:0 0 0 1.5px var(--shell-line),0 .4cqw 1.2cqw rgba(61,139,255,.2);font:inherit;font-size:clamp(12px,1.6cqw,15px);color:var(--ink);cursor:pointer;animation:tsnd 1.6s ease-in-out infinite}
 @keyframes tsnd{50%{transform:translateY(-3px)}}
@@ -2169,10 +2179,10 @@ function endSeen(k){let a=[];try{a=JSON.parse(localStorage.getItem('malang-endin
 function missingFriends(){const t=k=>S.traces.indexOf(k)>=0,m=[];if(!((t('note')||t('yogurt'))&&!S.flags.reported))m.push(['bori','52%']);if(!t('photo'))m.push(['mochi','6%'],['cheong','76%']);return m;}
 function photoSlots(card){const m=missingFriends();if(!m.length)return;const w=el('div','gslots');m.forEach(([k,x])=>{const d=el('div','gslot','?');d.style.left=x;w.appendChild(d);});card.insertBefore(w,card.querySelector('p'));}
 const ENDINGS={
-  true:{title:'말랑한 계절',sub:'모두가 사진 안에 있던 계절',lose:'잃은 것도 많았다. 졸업 앨범에는 마스크 낀 사진뿐이다.',close:'굳히기 기간이 아니었다면, 맞은편 3층에 누가 사는지 끝까지 몰랐을 거다.'},
-  warm:{title:'거의 말랑한 계절',sub:'사진에 한 자리가 비어 있던 계절',lose:'잃은 것도 많았다. 졸업 앨범에는 마스크 낀 사진뿐이다.',close:'좋은 일주일이었다. 그런데 자꾸, 누군가를 빠뜨린 것 같다.'},
-  some:{title:'조금 말랑해진 계절',sub:'문을 한두 번 열어 본 계절',lose:'대부분은 수첩에 적힌 대로 보냈다.',close:'그래도 열어 본 문은 다시 닫히지 않았다. 아직 안 열어 본 문이 더 있다.'},
-  shut:{title:'단단한 계절',sub:'수첩에 적힌 일만 한 계절',lose:'무사히 지나갔다. 아무 일도 없었다.',close:'문은 열렸는데, 한 발이 잘 안 떨어진다. 다음에는 수첩에 없는 일을 해 볼까.'}};
+  true:{title:'말랑한 계절',sub:'모두가 사진 안에 있던 계절',lose:'잃은 것도 많았다. 졸업 앨범에는 마스크 낀 사진뿐이다.',close:'굳히기 기간이 아니었다면, 평범한 하루가 이렇게 소중한 줄 끝까지 몰랐을 거다.'},
+  warm:{title:'거의 말랑한 계절',sub:'사진에 한 자리가 비어 있던 계절',lose:'잃은 것도 많았다. 졸업 앨범에는 마스크 낀 사진뿐이다.',close:'좋은 일주일이었다. 그런데 자꾸, 함께였어야 할 누군가의 얼굴이 떠오른다.'},
+  some:{title:'조금 말랑해진 계절',sub:'문을 한두 번 열어 본 계절',lose:'대부분은 수첩에 적힌 대로 보냈다.',close:'열어 본 문 너머에 누군가의 일상이 있었다. 아직 열어 보지 않은 문 뒤에도.'},
+  shut:{title:'단단한 계절',sub:'수첩에 적힌 일만 한 계절',lose:'무사히 지나갔다. 아무 일도 없었다.',close:'무사히 지나갔다. 그런데 기억나는 하루가 하나도 없다. 일상은 그냥 버티는 게 아니었는데.'}};
 const AFTER={note:'학교에서 보리를 처음 제대로 봤다. 「초록 커튼!」 하고 부르길래 웃음이 터졌다.',leash:'밤 산책은 이제 매일 한다. 두부가 먼저 목줄을 물고 온다.',yogurt:'급식에 요구르트가 나오면 보리 책상에 하나 올려 둔다.',photo:'넷이서 하던 통화는 지금도 가끔 한다. 별 이유 없이.'};
 let endCast=[];
 async function endScene(kind){const GL=!!S.flags.reported;ambVol(GL?.25:.6,2);const has=k=>S.traces.indexOf(k)>=0;
@@ -2197,8 +2207,8 @@ async function endScene(kind){const GL=!!S.flags.reported;ambVol(GL?.25:.6,2);co
     if(!friends.length&&!has('leash'))await say('골목이 생각보다 짧다. 이렇게 가까웠구나.');}
   // group photo
   await say(GL?(friends.length?'모찌가 휴대폰을 든다. 「다 같이 한 장!」 웃는 척을 했다.':'두부랑 문 앞에서 한 장. 잘 웃어지지 않는다.'):friends.length?((has('note')||has('yogurt'))&&!S.flags.reported?'보리':'모찌')+'가 휴대폰을 높이 든다. 「다 같이 한 장!」':'두부랑 같이, 문 앞에서 한 장.');
-  [cat,...friends].forEach(f=>{f.u.mode=GL&&f===cat?'idle':'cheer';});cat.rotation.y=Math.PI;friends.forEach(f=>faceTo(f,0,-6));dog.rotation.y=Math.PI;dog.position.set(cat.position.x-.8,0,cat.position.z-1.35);
-  {const cz=cat.position.z;ecam.pos.set(0,2.1,cz-4.6);ecam.tgt.set(0,1.0,cz);}const dW=dog.u.watch;dog.u.watch=null;dog.u.gaze=0;dog.u.mode='idle';faceTo(dog,ecam.pos.x,ecam.pos.z);dog.u.happy=true;await sleep(700);dog.u.head.rotation.y=0;
+  [cat,...friends].forEach(f=>{f.u.mode=GL&&f===cat?'idle':'cheer';});cat.rotation.y=Math.PI;friends.forEach(f=>faceTo(f,0,-6));dog.rotation.y=Math.PI;{const cz=cat.position.z,X={cheong:-2.6,bori:-.87,me:.87,mochi:2.6};cat.position.x=X.me;friends.forEach(f=>{const id=f.u&&f.u.id;if(X[id]!=null){f.position.set(X[id],0,cz+.05);f.u.mode='idle';f.u.path=null;}});friends.forEach(f=>faceTo(f,0,cz-8));cat.rotation.y=Math.PI;
+   dog.position.set(0,0,cz-1.25);ecam.pos.set(0,1.9,cz-7.4);ecam.tgt.set(0,1.05,cz);}const dW=dog.u.watch;dog.u.watch=null;dog.u.gaze=0;dog.u.mode='idle';faceTo(dog,ecam.pos.x,ecam.pos.z);dog.u.happy=true;await sleep(700);dog.u.head.rotation.y=0;
   {const fl=el('div','flashw');$('#stage').appendChild(fl);beep(2200,.04,'square',.04);S.groupPhoto=await snap();setTimeout(()=>fl.remove(),700);dog.u.watch=dW;}
   await sleep(500);[cat,...friends].forEach(f=>{f.u.mode='idle';});
   if(S.groupPhoto){const pv=el('div','gphoto');pv.innerHTML='<img alt=""><p>굳히기 해제 첫날, 우리 동네</p>';$('img',pv).src=S.groupPhoto;if(S.flags.gloomOn&&!('filter' in CanvasRenderingContext2D.prototype))$('img',pv).style.filter='saturate(.3) brightness(.8) contrast(.9) sepia(.15)';photoSlots(pv);$('#stage').appendChild(pv);await sleep(2600);
@@ -2218,8 +2228,9 @@ async function mExit(){await goTo('door');emote('relieved',{face:false});walkTo(
     const play=()=>{clearInterval(tm);i=0;show();tm=setInterval(()=>{if(i>=S.rec.length-1){clearInterval(tm);return;}i++;show();},1800);};$('.rp-again',pl).onclick=play;setTimeout(play,600);}
   head('잃은 것');line(E.lose,'lose');if(S.flags.costMe)line('· 말랑해서 통째로 사라진 하루'+(S.flags.costMe>1?' '+S.flags.costMe+'번':''),'lose');
   head('한 달 뒤');['note','leash','yogurt','photo'].forEach(k=>{if(S.traces.indexOf(k)>=0)line(AFTER[k]);else line('· · · 아직 모르는 이야기','locked');});line('화분은 교실 창가로 옮겼다. 아직 꽃이 핀다.');line(E.close);
+  head('말랑한 계절이 남긴 것');{const m=el('p','endmsg');m.textContent='이불을 개고, 화분에 물을 주고, 창밖에 손을 흔드는 일.\n그때는 수첩 속 「할 일」이었던 것들이\n지나고 보니 전부 나의 소중한 일상이었다.\n\n당연했던 하루는 한 번도 당연하지 않았다.\n오늘 당신이 보낸 평범한 하루도,\n누군가에게는 가장 그리운 하루일지 몰라요.';tx.appendChild(m);}
   {endSeen(kind);const fr=flowRecord();renderFlow(tx,fr.cur);}
-  behindBlock(tx,false);const seen=CH_ORDER.filter(k=>S.pov&&S.pov[k]).length;const hint2=el('p','endq small');hint2.textContent=seen===4?'당신의 일주일은, 누구의 하루 덕분이었나요?':'아직 못 본 창문이 '+(4-seen)+'개 남았다.';tx.appendChild(hint2);
+  behindBlock(tx,false);const seen=CH_ORDER.filter(k=>S.pov&&S.pov[k]).length;const hint2=el('p','endq small');hint2.textContent=seen===4?'오늘 당신의 평범한 하루는, 누구의 하루 덕분이었나요?':'아직 못 본 창문이 '+(4-seen)+'개 남았다.';tx.appendChild(hint2);
   {const got=endSeen(kind),col=el('div','endcol');col.innerHTML='<p class="ec-h">발견한 엔딩 '+got.length+' / 4</p>';const row=el('div','ec-row');END_ORDER.forEach(k=>{const on=got.indexOf(k)>=0,c=el('span','ec'+(on?' on':'')+(k===kind?' now':''),on?ENDINGS[k].title:'???');row.appendChild(c);});col.appendChild(row);
    if(kind!=='true'){const q=el('p','ec-q');q.textContent=kind==='warm'?'이게 가장 말랑한 결말은 아닌 것 같다. 한 사람만 더.':'이게 가장 말랑한 결말은 아닌 것 같다. 수첩에 없는 일을 해 보면 어떨까?';col.appendChild(q);}tx.appendChild(col);}
   const kept=$('#kept');kept.innerHTML='';keptKeys().forEach(k=>kept.appendChild(el('span','',RETRO[k][0])));
@@ -2308,10 +2319,27 @@ async function startDay(d){saveDay(d);S.flags.gloomOn=false;gloomText(false);if(
     await say('겨우 문까지 기어가서 봉지를 끌고 왔다. 「청이네 반찬」 스티커가 붙어 있다.');await say('뚜껑 위에 쪽지. 「빨리 나아요. 부드러운 걸로 넣었어요.」');await say('…누가 쓴 걸까.');addDid('문 앞에 반찬과 쪽지가 왔다');}
   setBusy(false);}
 
+// a small handwritten card at bedtime: what today taught me about ordinary days
+const LESSON=[
+  ['밥 먹고, 수업 듣고, 화분에 물 주고.','예전엔 이게 그냥 「해야 하는 일」이었는데,\n오늘은 이걸 할 수 있어서 다행이었다.'],
+  ['문 앞 택배 하나에 손이 떨렸다.','아무렇지 않게 현관문을 열던 날들이\n얼마나 가벼운 날들이었는지.'],
+  ['창문 너머로 누가 손을 흔들었다.','혼자인 줄 알았는데, 바로 맞은편에\n나랑 똑같이 하루를 버티는 애가 있었다.'],
+  ['두부랑 걸은 밤길.','예전엔 귀찮다고 미루던 산책이\n오늘은 일주일 중 가장 반짝이는 시간이었다.'],
+  ['창밖으로 날아온 요구르트 하나.','별것 아닌 간식이, 별것 아닌 장난이\n이렇게까지 고마울 수 있구나.'],
+  ['화면 속이지만 넷이 같이 웃었다.','같은 교실에서 떠들던 쉬는 시간이\n사실은 매일 오는 선물이었다.']];
+const LESSON_SAD={melt:['아무것도 못 한 하루.','이불을 개는 손, 물뿌리개를 드는 손.\n그 평범한 손이 그동안 얼마나 고마웠는지.'],
+  gloom:['300만 원보다 무거운 건 엄마 얼굴이었다.','아무 일 없이 같이 밥 먹던 저녁이\n이렇게 그리울 줄 몰랐다.']};
+const LESSON_ALT={3:['창문 너머 맞은편 건물.','저 창문 하나하나에도\n나랑 똑같은 하루가 들어 있겠지.'],4:['오늘도 못 나간 산책.','두부랑 동네 한 바퀴 도는 일이\n이렇게 큰 용기가 필요한 일이었다니.'],5:['창밖으로 지나가는 사람들.','손 흔들어 줄 누군가가 있다는 것만으로\n하루가 조금 덜 길었다.'],6:['조용한 토요일 방 안.','같은 교실에서 떠들던 쉬는 시간이\n사실은 매일 오는 선물이었다.']};
+const LESSON_KEY={3:'note',4:'leash',5:'yogurt',6:'photo'};
+function dayLesson(){const d=S.day;let L=LESSON[d-1];if(LESSON_KEY[d]&&S.traces.indexOf(LESSON_KEY[d])<0)L=LESSON_ALT[d];if(!L)return Promise.resolve();
+  if(helpless())L=LESSON_SAD.melt;else if(S.flags.gloomOn||(d===5&&S.flags.reported&&S.flags.walkDay===4))L=LESSON_SAD.gloom;
+  return new Promise(res=>{const c=el('div','lesson');c.innerHTML='<div class="ls-card"><p class="ls-h">'+d+'일차 · 오늘 알게 된 것</p><p class="ls-a"></p><p class="ls-b"></p><p class="ls-t">눌러서 계속</p></div>';$('.ls-a',c).textContent=L[0];$('.ls-b',c).textContent=L[1];
+    $('#stage').appendChild(c);requestAnimationFrame(()=>c.classList.add('in'));try{beep(784,.12,'sine',.03);setTimeout(()=>beep(1047,.16,'sine',.025),140);}catch(_){}
+    let ok=false;setTimeout(()=>{ok=true;c.classList.add('ready');},1400);const go=e=>{if(!ok)return;e&&e.stopPropagation();c.classList.remove('in');setTimeout(()=>{c.remove();res();},500);};c.onclick=go;});}
 async function endDay(){if(S.chapter){if(S.busy||!allDone()||!CH||!CH.over)return;return finishChapter();}if(S.busy||!allDone()||S.day>=7)return;setBusy(true);
   if(canParcel()){await say('두부','낑…');await say('두부가 빈 밥그릇 앞에서 쳐다본다. 이대로는 도저히 못 자.');setBusy(false);return;}
   if(canWalk()){await say('두부','낑…');await say(helpless()?'문을 열어 줄 수가 없다.':'못 본 척하고 불을 껐다.');}
-  await goTo('bed');await lieDown();await sleep(500);const pk=POV_AT[S.day];
+  await goTo('bed');await lieDown();await sleep(500);await dayLesson();const pk=POV_AT[S.day];
   if(pk&&!(S.pov&&S.pov[pk])){const D=CHAPTERS[pk];await sleep(700);const pick=await openMap({intro:true,focus:pk,title:'같은 시각, 우리 동네',sub:D.name+'네 창문에 불이 켜져 있다. 들여다볼까?'});cam.pos.set(...CAM_HOME.pos);cam.tgt.set(...CAM_HOME.tgt);if(pick===pk){S.resumeDay=S.day+1;await startChapter(pk);return;}}
   await startDay(S.day+1);}
 nEnd.onclick=endDay;nextB.onclick=endDay;
